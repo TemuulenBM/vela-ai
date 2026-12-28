@@ -135,19 +135,20 @@ export const paymentsRouter = router({
         return { paid: true };
       }
 
-      if (!subscription.qpayInvoiceId) {
+      if (subscription.status !== "trialing" || !subscription.qpayInvoiceId) {
         return { paid: false };
       }
 
       // QPay-аас шалгах
       const paymentResult = await checkQPayPayment(subscription.qpayInvoiceId);
 
-      if (paymentResult.count > 0) {
-        await activateSubscription(subscription.id, ctx.tenantId, subscription.plan, paymentResult);
-        return { paid: true };
-      }
-
-      return { paid: false };
+      const paid = await activateSubscription(
+        subscription.id,
+        ctx.tenantId,
+        subscription.plan,
+        paymentResult,
+      );
+      return { paid };
     }),
 
   // ─── Төлбөрийн түүх ────────────────────────────────────────────

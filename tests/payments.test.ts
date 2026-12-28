@@ -8,8 +8,12 @@ import { generateCallbackToken, verifyCallbackToken } from "@/server/lib/qpay";
 import { activateSubscription } from "@/server/lib/subscription";
 import { migrate, pool } from "./database";
 
-const paid = { count: 1, paid_amount: 49000, rows: [{ payment_id: "P-1" }] };
-const payment = paid as unknown as PaymentCheckResponse;
+function qpayAnswer(
+  ...rows: { payment_id: string; payment_status: string; payment_amount: number }[]
+) {
+  return { count: rows.length, rows } as unknown as PaymentCheckResponse;
+}
+const payment = qpayAnswer({ payment_id: "P-1", payment_status: "PAID", payment_amount: 49000 });
 
 before(migrate);
 after(() => pool.end());
@@ -47,10 +51,43 @@ async function stateOf(tenantId: string) {
 
 test("a confirmed payment activates the plan, the subscription and the payment log", async () => {
   const { tenantId, subscriptionId } = await pendingPayment("paid-shop");
-  await activateSubscription(subscriptionId, tenantId, "solo", payment);
+  assert.equal(await activateSubscription(subscriptionId, tenantId, "solo", payment), true);
   assert.deepEqual(await stateOf(tenantId), [
     { plan: "solo", status: "active", payment: "success", tx: "P-1" },
   ]);
+});
+
+for (const [name, answer] of [
+  ["no payment", qpayAnswer()],
+  [
+    "a failed payment",
+    qpayAnswer({ ...payment.rows[0], payment_id: "P-2", payment_status: "FAILED" }),
+  ],
+  ["too little money", qpayAnswer({ ...payment.rows[0], payment_id: "P-3", payment_amount: 100 })],
+] as const) {
+  test(`${name} activates nothing`, async () => {
+    const { tenantId, subscriptionId } = await pendingPayment(name.replaceAll(" ", "-"));
+    const before = await stateOf(tenantId);
+    assert.equal(await activateSubscription(subscriptionId, tenantId, "solo", answer), false);
+    assert.deepEqual(await stateOf(tenantId), before);
+  });
+}
+
+test("a payment cannot bring back a canceled subscription", async () => {
+  const { tenantId, subscriptionId } = await pendingPayment("canceled-shop");
+  await pool.query("UPDATE subscriptions SET status = 'canceled' WHERE id = $1", [subscriptionId]);
+  const before = await stateOf(tenantId);
+  assert.equal(await activateSubscription(subscriptionId, tenantId, "solo", payment), false);
+  assert.deepEqual(await stateOf(tenantId), before);
+});
+
+test("two callbacks at once activate a subscription once", async () => {
+  const { tenantId, subscriptionId } = await pendingPayment("double-shop");
+  const results = await Promise.all([
+    activateSubscription(subscriptionId, tenantId, "solo", payment),
+    activateSubscription(subscriptionId, tenantId, "solo", payment),
+  ]);
+  assert.deepEqual(results.sort(), [false, true]);
 });
 
 test("another shop stays as it was", async () => {

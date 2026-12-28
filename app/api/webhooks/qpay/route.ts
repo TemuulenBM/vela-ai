@@ -40,8 +40,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid token" }, { status: 403 });
   }
 
-  // Аль хэдийн active бол skip
-  if (subscription.status === "active") {
+  // Зөвхөн төлбөр хүлээж буй subscription идэвхжинэ
+  if (subscription.status !== "trialing") {
     return NextResponse.json({ success: true });
   }
 
@@ -52,14 +52,12 @@ export async function GET(request: NextRequest) {
   // QPay-аас double-verify
   const paymentResult = await checkQPayPayment(subscription.qpayInvoiceId);
 
-  if (paymentResult.count > 0) {
-    await activateSubscription(
-      subscription.id,
-      subscription.tenantId,
-      subscription.plan,
-      paymentResult,
-    );
-  }
+  await activateSubscription(
+    subscription.id,
+    subscription.tenantId,
+    subscription.plan,
+    paymentResult,
+  );
 
   return NextResponse.json({ success: true });
 }
