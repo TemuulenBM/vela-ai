@@ -8,7 +8,7 @@ const steps = [
     number: 1,
     title: "Каталог оруулах",
     description:
-      "Бүтээгдэхүүний мэдээллээ CSV файл, API, эсвэл гараар оруулна. Vela AI бүх форматыг дэмжинэ.",
+      "Бараагаа вэбсайт, Instagram, Facebook каталогоосоо татаж оруулна. Гараар ч нэмж болно.",
     icon: "upload_file",
   },
   {
@@ -32,8 +32,8 @@ function StepMockup({ step }: { step: number }) {
     return (
       <div className="glass-card rounded-2xl p-5 space-y-3">
         <div className="flex items-center gap-3 text-white/40 text-xs">
-          <span className="material-symbols-outlined text-[16px]">description</span>
-          products.csv
+          <span className="material-symbols-outlined text-[16px]">language</span>
+          таны-дэлгүүр.mn
         </div>
         <div className="space-y-2">
           {["Кашемир цамц — ₮189,000", "Ноосон малгай — ₮45,000", "Арьсан цүнх — ₮320,000"].map(
