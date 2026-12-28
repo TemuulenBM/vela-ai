@@ -1,28 +1,6 @@
 import type { Metadata } from "next";
-import { Cormorant, Manrope, Raleway } from "next/font/google";
+import "./fonts.css";
 import "./globals.css";
-
-const cormorant = Cormorant({
-  variable: "--font-cormorant",
-  subsets: ["latin", "cyrillic"],
-  style: ["normal", "italic"],
-  weight: ["400", "600"],
-  display: "swap",
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin", "cyrillic", "latin-ext"],
-  weight: ["300", "400", "600"],
-  display: "swap",
-});
-
-const raleway = Raleway({
-  variable: "--font-raleway",
-  subsets: ["latin", "cyrillic", "latin-ext"],
-  weight: ["600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Vela AI — AI Борлуулалтын Туслах",
@@ -35,11 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="mn"
-      className={`${cormorant.variable} ${manrope.variable} ${raleway.variable} h-full`}
-      suppressHydrationWarning
-    >
+    <html lang="mn" className="h-full" suppressHydrationWarning>
       <head>
         <link
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
