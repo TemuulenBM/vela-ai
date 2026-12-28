@@ -51,3 +51,14 @@ test("both directions throw without the encryption key", () => {
   assert.throws(() => encryptToken("token"), /META_TOKEN_ENCRYPTION_KEY/);
   assert.throws(() => decryptToken(encrypted), /META_TOKEN_ENCRYPTION_KEY/);
 });
+
+test("a shortened auth tag is refused", () => {
+  // With no ciphertext, the first bytes of the real tag are a valid shorter tag.
+  const data = Buffer.from(encryptToken(""), "base64");
+
+  for (const tagLength of [4, 8, 15]) {
+    const shortened = data.subarray(0, AUTH_TAG_START + tagLength).toString("base64");
+
+    assert.throws(() => decryptToken(shortened), /Invalid authentication tag length/);
+  }
+});
