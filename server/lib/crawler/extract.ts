@@ -85,8 +85,9 @@ export function extractFromHtml($: cheerio.CheerioAPI): Partial<ExtractedProduct
 
   // Try to find price in page content with MNT patterns
   let price: string | undefined;
-  // Dot grouping comes first, or "₮45.000" would match as the decimal "45.00"
-  const amount = String.raw`(\d{1,3}(?:(?:\.\d{3})+(?!\d)|(?:[,，]\d{3})*(?:\.\d{1,2})?))`;
+  // Dot grouping comes first, or "₮45.000" would match as the decimal "45.00".
+  // The lookbehind stops a match from starting inside a longer number.
+  const amount = String.raw`(?<!\d[.,，]?)(\d{1,3}(?:\.\d{3})+(?!\d)|(?:\d{1,3}(?:[,，]\d{3})+|\d+)(?:\.\d{1,2})?)`;
   const pricePatterns = [
     new RegExp(String.raw`${amount}\s*₮`),
     new RegExp(String.raw`₮\s*${amount}`),
