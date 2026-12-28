@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { fetchPublicText } from "./safe-fetch";
 
-const DEFAULT_PRODUCT_PATTERNS = [
+export const DEFAULT_PRODUCT_PATTERNS = [
   "/product",
   "/products/",
   "/p/",
@@ -46,9 +46,20 @@ function extractUrlsFromSitemap(xml: string): string[] {
   return urls;
 }
 
-function isProductUrl(url: string, patterns: string[]): boolean {
-  const path = new URL(url).pathname.toLowerCase();
-  return patterns.some((p) => path.includes(p.toLowerCase()));
+// Decodes only non-ASCII escapes, so "%2F" and other ASCII escapes keep their meaning.
+function decodeNonAscii(text: string): string {
+  return text.replace(/(%[89a-f][0-9a-f])+/gi, (escapes) => {
+    try {
+      return decodeURIComponent(escapes);
+    } catch {
+      return escapes; // not valid UTF-8
+    }
+  });
+}
+
+export function isProductUrl(url: string, patterns: string[]): boolean {
+  const path = decodeNonAscii(new URL(url).pathname).toLowerCase();
+  return patterns.some((p) => path.includes(decodeNonAscii(p).toLowerCase()));
 }
 
 /**
