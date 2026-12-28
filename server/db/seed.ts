@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import {
@@ -30,7 +31,9 @@ async function seed() {
   console.log(`Created ${2} tenants`);
 
   // ─── Users ─────────────────────────────────────────────────
-  const passwordHash = await bcrypt.hash("password123", 10);
+  // The code is public, so a password written here would open every seeded database
+  const password = randomBytes(12).toString("base64url");
+  const passwordHash = await bcrypt.hash(password, 10);
 
   const [user1, user2, user3, user4] = await db
     .insert(users)
@@ -55,9 +58,8 @@ async function seed() {
   console.log("Created tenant members");
 
   // ─── API Keys ────────────────────────────────────────────────
-  // Test keys: vela_t1_test_key_goosaikhan / vela_t2_test_key_elektronik
-  const apiKey1 = "vela_t1_test_key_goosaikhan";
-  const apiKey2 = "vela_t2_test_key_elektronik";
+  const apiKey1 = `vela_t1_${randomBytes(24).toString("hex")}`;
+  const apiKey2 = `vela_t2_${randomBytes(24).toString("hex")}`;
   const apiKeyHash1 = await bcrypt.hash(apiKey1, 10);
   const apiKeyHash2 = await bcrypt.hash(apiKey2, 10);
 
@@ -477,6 +479,7 @@ async function seed() {
   console.log("Created subscriptions");
 
   console.log("\nSeed completed successfully!");
+  console.log(`Sign in as owner@goosaikhan.mn with the password ${password}`);
   process.exit(0);
 }
 
