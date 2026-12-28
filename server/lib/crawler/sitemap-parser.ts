@@ -23,6 +23,11 @@ function getSitemapUrlFromRobots(robotsTxt: string): string | null {
   return null;
 }
 
+// The sitemap protocol only allows absolute addresses.
+function isHttpUrl(text: string): boolean {
+  return URL.canParse(text) && ["http:", "https:"].includes(new URL(text).protocol);
+}
+
 function extractUrlsFromSitemap(xml: string): string[] {
   const $ = cheerio.load(xml, { xml: true });
   const urls: string[] = [];
@@ -32,7 +37,7 @@ function extractUrlsFromSitemap(xml: string): string[] {
   if (sitemapLocs.length > 0) {
     sitemapLocs.each((_, el) => {
       const loc = $(el).text().trim();
-      if (loc) urls.push(loc);
+      if (isHttpUrl(loc)) urls.push(loc);
     });
     return urls;
   }
@@ -40,7 +45,7 @@ function extractUrlsFromSitemap(xml: string): string[] {
   // Regular sitemap → URLs
   $("urlset url loc").each((_, el) => {
     const loc = $(el).text().trim();
-    if (loc) urls.push(loc);
+    if (isHttpUrl(loc)) urls.push(loc);
   });
 
   return urls;
