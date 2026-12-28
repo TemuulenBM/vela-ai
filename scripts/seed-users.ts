@@ -1,11 +1,13 @@
 import "dotenv/config";
+import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db } from "../server/db/db";
 import { users, tenantMembers } from "../server/db/schema";
 
 async function seedUsers() {
-  const passwordHash = await bcrypt.hash("password123", 10);
+  const password = randomBytes(12).toString("base64url");
+  const passwordHash = await bcrypt.hash(password, 10);
 
   const emails = [
     { email: "owner@goosaikhan.mn", name: "Владелец Гоо Сайхан" },
@@ -43,7 +45,7 @@ async function seedUsers() {
     }
   }
 
-  console.log("\nDone! Login with any email + password: password123");
+  console.log(`\nDone! Password of the users created now: ${password}`);
   process.exit(0);
 }
 
