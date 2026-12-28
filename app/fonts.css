@@ -1,0 +1,52 @@
+/*
+ * Self-hosted fonts, so that the build does not download anything.
+ * Each Fontsource file declares one face per subset with a unicode-range,
+ * and the browser fetches only the subsets that a page uses.
+ * Ө and Ү are in the cyrillic-ext subset.
+ */
+@import "@fontsource/cormorant/400.css";
+@import "@fontsource/cormorant/400-italic.css";
+@import "@fontsource/cormorant/600.css";
+@import "@fontsource/cormorant/600-italic.css";
+@import "@fontsource/manrope/300.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/raleway/600.css";
+@import "@fontsource/raleway/700.css";
+
+/*
+ * Local fonts resized to the metrics of each web font, to limit layout shift
+ * during the swap. The values are the ones that next/font generates.
+ */
+@font-face {
+  font-family: "Cormorant Fallback";
+  src: local("Times New Roman");
+  ascent-override: 95.52%;
+  descent-override: 29.67%;
+  line-gap-override: 0%;
+  size-adjust: 96.74%;
+}
+
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial");
+  ascent-override: 103.31%;
+  descent-override: 29.07%;
+  line-gap-override: 0%;
+  size-adjust: 103.19%;
+}
+
+@font-face {
+  font-family: "Raleway Fallback";
+  src: local("Arial");
+  ascent-override: 90.51%;
+  descent-override: 22.53%;
+  line-gap-override: 0%;
+  size-adjust: 103.86%;
+}
+
+:root {
+  --font-cormorant: "Cormorant", "Cormorant Fallback";
+  --font-manrope: "Manrope", "Manrope Fallback";
+  --font-raleway: "Raleway", "Raleway Fallback";
+}

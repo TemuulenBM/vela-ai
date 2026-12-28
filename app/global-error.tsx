@@ -1,30 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { Cormorant, Manrope, Raleway } from "next/font/google";
 import { ErrorIcon } from "@/shared/components/ui/error-icon";
-
-const cormorant = Cormorant({
-  variable: "--font-cormorant",
-  subsets: ["latin", "cyrillic"],
-  style: ["normal", "italic"],
-  weight: ["400", "600"],
-  display: "swap",
-});
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin", "cyrillic", "latin-ext"],
-  weight: ["300", "400", "600"],
-  display: "swap",
-});
-
-const raleway = Raleway({
-  variable: "--font-raleway",
-  subsets: ["latin", "cyrillic", "latin-ext"],
-  weight: ["600", "700"],
-  display: "swap",
-});
+import "./fonts.css";
 
 export default function GlobalError({
   error,
@@ -39,10 +17,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html
-      lang="mn"
-      className={`${cormorant.variable} ${manrope.variable} ${raleway.variable} h-full`}
-    >
+    <html lang="mn" className="h-full">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

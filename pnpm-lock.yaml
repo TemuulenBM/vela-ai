@@ -20,6 +20,15 @@ importers:
       '@auth/drizzle-adapter':
         specifier: ^1.11.1
         version: 1.11.1
+      '@fontsource/cormorant':
+        specifier: ^6.0.1
+        version: 6.0.1
+      '@fontsource/manrope':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/raleway':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@mnpay/qpay':
         specifier: ^0.1.9
         version: 0.1.9
@@ -845,6 +854,15 @@ packages:
 
   '@floating-ui/utils@0.2.11':
     resolution: {integrity: sha512-RiB/yIh78pcIxl6lLMG0CgBXAZ2Y0eVHqMPYugu+9U0AeT6YBeiJpf7lbdJNIugFP5SIjwNRgo4DhR1Qxi26Gg==}
+
+  '@fontsource/cormorant@6.0.1':
+    resolution: {integrity: sha512-ijsYRRIn8lctLyqKtyzUVL8FWJFH3QFGU7crkcgbmptm70moO2OdV8M6EP2XNCpLo+d5FBO88ZnMJGiYMhd1PQ==}
+
+  '@fontsource/manrope@6.0.0':
+    resolution: {integrity: sha512-pTldgFprcYAlytmANfVkeJ/BUg3I+kWhTH39o0iP1G1kayVJ/Wd9PWwAhRsZ+zD3pmn9jBLF1sG094Ge+Z+d0Q==}
+
+  '@fontsource/raleway@6.0.1':
+    resolution: {integrity: sha512-MBWY7irkQSYoeTfQUMRkbOE5f9Z20w/99kIYJPrZNJ/1k5V7o1UUCxMHGyiGQ5LusNlXudzfnYu3IrTVM51O6g==}
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -4431,6 +4449,12 @@ snapshots:
       react-dom: 19.2.4(react@19.2.4)
 
   '@floating-ui/utils@0.2.11': {}
+
+  '@fontsource/cormorant@6.0.1': {}
+
+  '@fontsource/manrope@6.0.0': {}
+
+  '@fontsource/raleway@6.0.1': {}
 
   '@humanfs/core@0.19.1': {}
 
