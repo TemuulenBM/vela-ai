@@ -60,3 +60,38 @@ test("the HTML fallback finds dot-separated prices in the page text", () => {
     assert.equal(extractFromHtml($)?.price, price, text);
   }
 });
+
+function assertHtmlPrices(cases: [string, string | undefined][]) {
+  for (const [text, price] of cases) {
+    const $ = cheerio.load(`<title>Бараа</title><body><p>${text}</p></body>`);
+    assert.equal(extractFromHtml($)?.price, price, text);
+  }
+}
+
+test("the HTML fallback reads prices without thousands separators", () => {
+  assertHtmlPrices([
+    ["45000₮", "45000"],
+    ["₮45000", "45000"],
+    ["₮ 45000", "45000"],
+    ["45000 MNT", "45000"],
+    ["45000 төгрөг", "45000"],
+    ["1500000₮", "1500000"],
+    ["45000.50₮", "45001"],
+  ]);
+});
+
+test("the HTML fallback never reads the end of a longer number", () => {
+  assertHtmlPrices([
+    ["12345678,000₮", undefined],
+    ["12345678，000 MNT", undefined],
+    ["1500.000₮", undefined],
+    ["45000.505 төгрөг", undefined],
+  ]);
+});
+
+test("the HTML fallback needs a currency mark", () => {
+  assertHtmlPrices([
+    ["45000", undefined],
+    ["Үнэ: 1,500,000", undefined],
+  ]);
+});
