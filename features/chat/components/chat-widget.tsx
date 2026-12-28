@@ -51,6 +51,7 @@ function ChatWidget({ apiKey }: ChatWidgetProps) {
             ? "scale-100 opacity-100 translate-y-0"
             : "scale-95 opacity-0 translate-y-4 pointer-events-none",
         )}
+        inert={!isOpen}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 shrink-0">
@@ -71,14 +72,20 @@ function ChatWidget({ apiKey }: ChatWidgetProps) {
               onClick={resetChat}
               className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/[0.06] transition-colors text-white/50"
               title="Шинэ яриа"
+              aria-label="Шинэ яриа"
             >
-              <span className="material-symbols-outlined text-[20px]">search</span>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                add_comment
+              </span>
             </button>
             <button
               onClick={() => setIsOpen(false)}
               className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-white/[0.06] transition-colors text-white/50"
+              aria-label="Чатыг хаах"
             >
-              <span className="material-symbols-outlined text-[20px]">more_vert</span>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                close
+              </span>
             </button>
           </div>
         </div>
@@ -192,8 +199,11 @@ function ChatWidget({ apiKey }: ChatWidgetProps) {
                     ? "bg-white text-black hover:bg-white/90"
                     : "bg-white/[0.06] text-white/25 cursor-not-allowed",
                 )}
+                aria-label="Илгээх"
               >
-                <span className="material-symbols-outlined text-[20px]">arrow_upward</span>
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  arrow_upward
+                </span>
               </button>
             </div>
           </form>
@@ -207,11 +217,17 @@ function ChatWidget({ apiKey }: ChatWidgetProps) {
           "fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-white text-black transition-all duration-200 hover:scale-105 active:scale-95",
           isOpen && "rotate-0",
         )}
+        aria-label={isOpen ? "Чатыг хаах" : "Чат нээх"}
+        aria-expanded={isOpen}
       >
         {isOpen ? (
-          <span className="material-symbols-outlined text-[24px]">close</span>
+          <span className="material-symbols-outlined text-[24px]" aria-hidden="true">
+            close
+          </span>
         ) : (
-          <span className="material-symbols-outlined text-[24px]">chat_bubble</span>
+          <span className="material-symbols-outlined text-[24px]" aria-hidden="true">
+            chat_bubble
+          </span>
         )}
       </button>
     </>
