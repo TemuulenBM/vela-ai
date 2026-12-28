@@ -1,15 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatedSection } from "./animated-section";
-import { StatsCounter } from "./stats-counter";
 import { ChatDemo } from "./chat-demo";
 import { HeroSection } from "./hero-section";
 import { HowItWorksDemo } from "./how-it-works-demo";
 import { TiltCard } from "./tilt-card";
 import { GlassShape } from "@/shared/components/ui/glass-shape";
 import { VelaLogo } from "./vela-logo";
-
-const logoStrip: string[] = [];
 
 const capabilities = [
   {
@@ -48,36 +45,6 @@ const featureGrid = [
     icon: "shield",
     title: "Аюулгүй байдал",
     description: "Таны мэдээлэл зөвхөн таных. Бусад дэлгүүрийн дататай холилдохгүй.",
-  },
-];
-
-const stats = [
-  { value: 200, suffix: "+", label: "Холбогдсон дэлгүүр", formatType: "integer" as const },
-  { value: 98, suffix: "%", label: "Хэрэглэгчийн сэтгэл ханамж", formatType: "integer" as const },
-  { value: 3.2, suffix: "x", label: "Борлуулалтын өсөлт", formatType: "seconds" as const },
-  { value: 5, suffix: " хоног", label: "Дундаж холболт", formatType: "integer" as const },
-];
-
-const testimonials = [
-  {
-    quote:
-      "Шөнө 11 цагт захиалга орж ирдэг болсон. Би утсаа ч шалгаагүй байхад AI маань хариулчихсан байдаг.",
-    name: "Дэлгүүр эрхлэгч",
-    company: "Хувцасны брэнд",
-    color: "bg-emerald-500/20",
-  },
-  {
-    quote:
-      "Өмнө нь DM бүрт гараар хариулдаг байсан. Одоо тэр цагийг шинэ бараа оруулахад зарцуулж байна.",
-    name: "Брэнд эзэн",
-    company: "Гоо сайхны бүтээгдэхүүн",
-    color: "bg-blue-500/20",
-  },
-  {
-    quote: "Хэрэглэгчид маань AI гэдгийг нь ч мэдэхгүй. Яг миний хариулдаг байсан шиг хариулдаг.",
-    name: "Shop эрхлэгч",
-    company: "Онлайн дэлгүүр",
-    color: "bg-purple-500/20",
   },
 ];
 
@@ -231,73 +198,6 @@ export default function LandingPage() {
         </section>
       </AnimatedSection>
 
-      {/* ═══ Stats Strip ═══ */}
-      <AnimatedSection>
-        <section id="stats" className="relative py-16 sm:py-20 px-4 sm:px-6 overflow-hidden">
-          <GlassShape
-            shape="sphere"
-            className="w-48 h-48 bottom-10 right-1/4 z-0 opacity-40"
-            speed={0.15}
-          />
-
-          <div className="mx-auto max-w-5xl relative z-10">
-            <div className="rounded-2xl border border-white/[0.06] px-5 py-8 sm:px-8 sm:py-12 md:px-12">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-12 text-center">
-                {stats.map((stat) => (
-                  <div key={stat.label}>
-                    <div className="flex items-baseline justify-center gap-0.5">
-                      <StatsCounter
-                        to={stat.value}
-                        formatType={stat.formatType}
-                        className="font-headline italic text-3xl sm:text-4xl md:text-5xl text-white"
-                      />
-                      <span className="font-headline italic text-3xl sm:text-4xl md:text-5xl text-white">
-                        {stat.suffix}
-                      </span>
-                    </div>
-                    <p className="mt-2 text-[11px] uppercase tracking-[0.15em] text-white/40">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      </AnimatedSection>
-
-      {/* ═══ Testimonials — 3D Tilt Cards ═══ */}
-      <AnimatedSection>
-        <section className="py-20 sm:py-28 px-4 sm:px-6">
-          <div className="mx-auto max-w-6xl">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
-              {testimonials.map((t, i) => (
-                <AnimatedSection key={t.name} delay={i * 0.1}>
-                  <TiltCard className="rounded-2xl border border-white/[0.06] p-7 h-full flex flex-col justify-between">
-                    <p className="font-serif italic text-lg text-white/80 leading-relaxed mb-8">
-                      &ldquo;{t.quote}&rdquo;
-                    </p>
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`h-9 w-9 rounded-full ${t.color} flex items-center justify-center`}
-                      >
-                        <span className="text-xs font-medium text-white/80">
-                          {t.name.charAt(0)}
-                        </span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-white/80">{t.name}</p>
-                        <p className="text-xs text-white/45">{t.company}</p>
-                      </div>
-                    </div>
-                  </TiltCard>
-                </AnimatedSection>
-              ))}
-            </div>
-          </div>
-        </section>
-      </AnimatedSection>
-
       {/* ═══ CTA Section ═══ */}
       <AnimatedSection>
         <section className="relative py-20 sm:py-32 px-4 sm:px-6 text-center overflow-hidden">
@@ -433,12 +333,13 @@ export default function LandingPage() {
               </h4>
               <ul className="space-y-3">
                 <li className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[16px] text-white/35">mail</span>
-                  <span className="text-sm text-white/35">hello@vela.mn</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[16px] text-white/35">phone</span>
-                  <span className="text-sm text-white/35">+976 7700 0000</span>
+                  <span className="material-symbols-outlined text-[16px] text-white/35">link</span>
+                  <a
+                    href="https://temuulen.tech/#contact"
+                    className="text-sm text-white/35 hover:text-white/60 transition-colors"
+                  >
+                    temuulen.tech
+                  </a>
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="material-symbols-outlined text-[16px] text-white/35 mt-0.5">
