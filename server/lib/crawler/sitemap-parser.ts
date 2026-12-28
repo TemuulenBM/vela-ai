@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { fetchPublicText } from "./safe-fetch";
 
 const DEFAULT_PRODUCT_PATTERNS = [
   "/product",
@@ -13,47 +14,6 @@ const DEFAULT_PRODUCT_PATTERNS = [
 
 const MAX_URLS = 500;
 const FETCH_TIMEOUT = 10_000;
-
-const BLOCKED_HOSTS = new Set([
-  "localhost",
-  "127.0.0.1",
-  "0.0.0.0",
-  "[::1]",
-  "metadata.google.internal",
-]);
-
-/**
- * Validate URL to prevent SSRF attacks.
- * Blocks private IPs, loopback, link-local, and cloud metadata endpoints.
- */
-function isSafeUrl(urlStr: string): boolean {
-  try {
-    const parsed = new URL(urlStr);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
-    const hostname = parsed.hostname.toLowerCase();
-    if (BLOCKED_HOSTS.has(hostname)) return false;
-    // Block private/internal IP ranges
-    if (/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.)/.test(hostname)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function fetchText(url: string): Promise<string | null> {
-  if (!isSafeUrl(url)) return null;
-  try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT),
-      redirect: "follow",
-      headers: { "User-Agent": "VelaAI-Crawler/1.0 (+https://vela.mn)" },
-    });
-    if (!res.ok) return null;
-    return res.text();
-  } catch {
-    return null;
-  }
-}
 
 function getSitemapUrlFromRobots(robotsTxt: string): string | null {
   for (const line of robotsTxt.split("\n")) {
@@ -105,7 +65,7 @@ export async function discoverProductUrls(
 
   // Step 1: Try robots.txt for sitemap location
   let sitemapUrl: string | null = null;
-  const robotsTxt = await fetchText(`${origin}/robots.txt`);
+  const robotsTxt = await fetchPublicText(`${origin}/robots.txt`, FETCH_TIMEOUT);
   if (robotsTxt) {
     sitemapUrl = getSitemapUrlFromRobots(robotsTxt);
   }
@@ -116,7 +76,7 @@ export async function discoverProductUrls(
     : [`${origin}/sitemap.xml`, `${origin}/sitemap_index.xml`];
 
   for (const url of sitemapUrls) {
-    const xml = await fetchText(url);
+    const xml = await fetchPublicText(url, FETCH_TIMEOUT);
     if (!xml) continue;
 
     const extracted = extractUrlsFromSitemap(xml);
@@ -126,7 +86,7 @@ export async function discoverProductUrls(
     if (childSitemaps.length > 0 && childSitemaps.length === extracted.length) {
       // This is a sitemap index — fetch each child
       for (const childUrl of childSitemaps.slice(0, 10)) {
-        const childXml = await fetchText(childUrl);
+        const childXml = await fetchPublicText(childUrl, FETCH_TIMEOUT);
         if (childXml) {
           allUrls.push(...extractUrlsFromSitemap(childXml));
         }

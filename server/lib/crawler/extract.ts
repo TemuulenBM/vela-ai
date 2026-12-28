@@ -1,28 +1,8 @@
 import * as cheerio from "cheerio";
+import { fetchPublicText } from "./safe-fetch";
 import type { ExtractedProduct } from "./types";
 
 const FETCH_TIMEOUT = 8_000;
-
-const BLOCKED_HOSTS = new Set([
-  "localhost",
-  "127.0.0.1",
-  "0.0.0.0",
-  "[::1]",
-  "metadata.google.internal",
-]);
-
-function isSafeUrl(urlStr: string): boolean {
-  try {
-    const parsed = new URL(urlStr);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
-    const hostname = parsed.hostname.toLowerCase();
-    if (BLOCKED_HOSTS.has(hostname)) return false;
-    if (/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.)/.test(hostname)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Parse MNT price strings: "1,500,000₮" → "1500000"
@@ -125,16 +105,10 @@ function extractFromHtml($: cheerio.CheerioAPI): Partial<ExtractedProduct> | nul
  * Priority: JSON-LD → Open Graph → HTML fallback
  */
 export async function extractProduct(url: string): Promise<ExtractedProduct | null> {
-  if (!isSafeUrl(url)) return null;
+  const html = await fetchPublicText(url, FETCH_TIMEOUT);
+  if (html === null) return null;
+
   try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT),
-      headers: { "User-Agent": "VelaAI-Crawler/1.0 (+https://vela.mn)" },
-    });
-
-    if (!res.ok) return null;
-
-    const html = await res.text();
     const $ = cheerio.load(html);
 
     // Try extraction in priority order
