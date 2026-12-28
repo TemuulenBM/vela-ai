@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/server/db/db";
 import { subscriptions } from "@/server/db/schema";
 import { checkQPayPayment, verifyCallbackToken } from "@/server/lib/qpay";
-import { activateSubscription } from "@/server/trpc/routers/payments";
+import { activateSubscription } from "@/server/lib/subscription";
 
 /**
  * QPay webhook callback handler.

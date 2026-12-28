@@ -1,0 +1,21 @@
+# A throwaway database for `pnpm test`. The Neon driver opens transactions over WebSocket,
+# so the proxy stands between the tests and PostgreSQL. Docker picks a free host port.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: postgres
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 1s
+      retries: 30
+  proxy:
+    image: ghcr.io/neondatabase/wsproxy:latest
+    environment:
+      ALLOW_ADDR_REGEX: "^db:5432$"
+    ports:
+      - "127.0.0.1::80"
+    depends_on:
+      db:
+        condition: service_healthy
