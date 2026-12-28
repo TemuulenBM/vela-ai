@@ -1,4 +1,5 @@
--- Step 1: Convert columns to text temporarily
+-- Step 1: Convert columns to text temporarily. The old default uses the enum, so it goes first.
+ALTER TABLE "tenants" ALTER COLUMN "plan" DROP DEFAULT;--> statement-breakpoint
 ALTER TABLE "subscriptions" ALTER COLUMN "plan" SET DATA TYPE text;--> statement-breakpoint
 ALTER TABLE "tenants" ALTER COLUMN "plan" SET DATA TYPE text;--> statement-breakpoint
 
