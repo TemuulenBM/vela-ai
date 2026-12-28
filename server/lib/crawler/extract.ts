@@ -3,6 +3,11 @@ import { fetchPublicText } from "./safe-fetch";
 import type { ExtractedProduct } from "./types";
 
 const FETCH_TIMEOUT = 8_000;
+const PRODUCT_TYPES = new Set<unknown>([
+  "Product",
+  "http://schema.org/Product",
+  "https://schema.org/Product",
+]);
 
 /**
  * Parse MNT price strings: "1,500,000₮" or "1.500.000₮" → "1500000"
@@ -21,7 +26,7 @@ export function parsePrice(raw: string | undefined | null): string | undefined {
 /**
  * Extract product data from JSON-LD structured data
  */
-function extractFromJsonLd($: cheerio.CheerioAPI): Partial<ExtractedProduct> | null {
+export function extractFromJsonLd($: cheerio.CheerioAPI): Partial<ExtractedProduct> | null {
   const scripts = $('script[type="application/ld+json"]');
   for (let i = 0; i < scripts.length; i++) {
     try {
@@ -32,7 +37,8 @@ function extractFromJsonLd($: cheerio.CheerioAPI): Partial<ExtractedProduct> | n
       const items = Array.isArray(data) ? data : data["@graph"] ? data["@graph"] : [data];
 
       for (const item of items) {
-        if (item["@type"] !== "Product") continue;
+        if (!item || typeof item !== "object") continue;
+        if (![item["@type"]].flat().some((type) => PRODUCT_TYPES.has(type))) continue;
 
         const offers = item.offers;
         const price =
