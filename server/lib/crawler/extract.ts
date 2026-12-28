@@ -5,11 +5,14 @@ import type { ExtractedProduct } from "./types";
 const FETCH_TIMEOUT = 8_000;
 
 /**
- * Parse MNT price strings: "1,500,000₮" → "1500000"
+ * Parse MNT price strings: "1,500,000₮" or "1.500.000₮" → "1500000"
  */
-function parsePrice(raw: string | undefined | null): string | undefined {
+export function parsePrice(raw: string | undefined | null): string | undefined {
   if (!raw) return undefined;
-  const cleaned = raw.replace(/[^\d.,]/g, "").replace(/,/g, "");
+  let cleaned = raw.replace(/[^\d.,]/g, "").replace(/,/g, "");
+  // Groups of exactly three digits are thousands; "1500.50" is a decimal. The
+  // trailing dots come from text such as "45.000 төг."
+  if (/^[1-9]\d{0,2}(\.\d{3})+\.*$/.test(cleaned)) cleaned = cleaned.replace(/\./g, "");
   const num = parseFloat(cleaned);
   if (isNaN(num) || num <= 0) return undefined;
   return String(Math.round(num));
@@ -74,7 +77,7 @@ function extractFromOgTags($: cheerio.CheerioAPI): Partial<ExtractedProduct> | n
 /**
  * Fallback: extract from HTML meta/title tags
  */
-function extractFromHtml($: cheerio.CheerioAPI): Partial<ExtractedProduct> | null {
+export function extractFromHtml($: cheerio.CheerioAPI): Partial<ExtractedProduct> | null {
   const title = $("title").text().trim();
   if (!title) return null;
 
@@ -82,10 +85,12 @@ function extractFromHtml($: cheerio.CheerioAPI): Partial<ExtractedProduct> | nul
 
   // Try to find price in page content with MNT patterns
   let price: string | undefined;
+  // Dot grouping comes first, or "₮45.000" would match as the decimal "45.00"
+  const amount = String.raw`(\d{1,3}(?:(?:\.\d{3})+(?!\d)|(?:[,，]\d{3})*(?:\.\d{1,2})?))`;
   const pricePatterns = [
-    /(\d{1,3}(?:[,，]\d{3})*(?:\.\d{1,2})?)\s*₮/,
-    /₮\s*(\d{1,3}(?:[,，]\d{3})*(?:\.\d{1,2})?)/,
-    /(\d{1,3}(?:[,，]\d{3})*(?:\.\d{1,2})?)\s*(?:MNT|төгрөг)/i,
+    new RegExp(String.raw`${amount}\s*₮`),
+    new RegExp(String.raw`₮\s*${amount}`),
+    new RegExp(String.raw`${amount}\s*(?:MNT|төгрөг)`, "i"),
   ];
 
   const bodyText = $("body").text();
