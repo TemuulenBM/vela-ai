@@ -42,7 +42,7 @@ A shop's plan decides which of these the model gets at all.
 
 ## Known limits
 
-- The tests cover payments and the website import's address check only. There is no evaluation set for the answers yet.
+- The tests cover payments, the website import's address check, the Meta webhook (signature check and message parsing) and channel token encryption only. There is no evaluation set for the answers yet.
 - Rate limits live in memory, so each server instance counts on its own.
 - The app connects as the database owner, so row-level security does not hold it back. Every query filters by shop itself.
 
